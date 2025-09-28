@@ -1,0 +1,75 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Freelance Services</title>
+    <!-- Link to the external Tailwind CSS library -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Link to our custom external CSS file -->
+    <link rel="stylesheet" href="db.css">
+</head>
+<body class="p-6">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-4xl font-extrabold text-center mb-6 text-emerald-400">Local Freelance Services</h1>
+        
+        <!-- Search and Filter Section -->
+        <div class="mb-8">
+            <div class="flex flex-col sm:flex-row gap-4">
+                <input type="text" id="search-input" placeholder="Search for a service..." class="flex-1 p-3 rounded-lg bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <select id="category-filter" class="p-3 rounded-lg bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="all">All Categories</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Services Container -->
+        <div id="services-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Service cards will be rendered here by JS -->
+        </div>
+        <p id="no-services-message" class="hidden text-center text-gray-500 mt-8">No services found matching your criteria.</p>
+
+        <!-- Application Form -->
+        <div class="mt-12 bg-gray-800 p-8 rounded-2xl shadow-xl">
+            <h2 class="text-3xl font-bold mb-6 text-center text-emerald-400">Become a Provider</h2>
+            <form id="add-service-form" class="space-y-4">
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-400">Your Name</label>
+                    <input type="text" id="name" name="name" required class="mt-1 block w-full p-3 rounded-lg bg-gray-700 text-white border-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label for="phone" class="block text-sm font-medium text-gray-400">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" required class="mt-1 block w-full p-3 rounded-lg bg-gray-700 text-white border-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label for="service" class="block text-sm font-medium text-gray-400">Service Provided</label>
+                    <textarea id="service" name="service" required class="mt-1 block w-full p-3 rounded-lg bg-gray-700 text-white border-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+                <div>
+                    <label for="price-amount" class="block text-sm font-medium text-gray-400">Price (Ksh)</label>
+                    <input type="number" id="price-amount" name="price-amount" required class="mt-1 block w-full p-3 rounded-lg bg-gray-700 text-white border-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <button type="submit" class="w-full p-3 mt-4 rounded-lg bg-emerald-500 text-white font-bold hover:bg-emerald-600 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    Submit Application
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Contact Details Pop-up -->
+    <div id="contact-popup" class="contact-popup-container">
+        <div class="bg-gray-800 p-8 rounded-2xl shadow-xl max-w-sm w-full relative text-center">
+            <button id="close-popup" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <h3 id="provider-name" class="text-2xl font-bold mb-2 text-emerald-400"></h3>
+            <p id="provider-phone" class="text-xl text-white mb-4"></p>
+        </div>
+    </div>
+
+    <!-- Link to our external JavaScript file -->
+    <script src="db.js"></script>
+</body>
+</html>

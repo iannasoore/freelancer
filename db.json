@@ -1,0 +1,37 @@
+ {
+    "services": [
+        {
+            "id": "service_1",
+            "categoryId": "category_1",
+            "title": "Professional Home Cleaning",
+            "description": "Thorough cleaning services for homes and apartments. Includes dusting, vacuuming, mopping, and kitchen/bathroom sanitation.",
+            "providerId": "user_1",
+            "price": { "amount": 5000, "currency": "Ksh" }
+        },
+        {
+            "id": "service_2",
+            "categoryId": "category_2",
+            "title": "Garden Maintenance and Landscaping",
+            "description": "From mowing and weeding to full garden redesign. We make your yard look its best.",
+            "providerId": "user_2",
+            "price": { "amount": 7500, "currency": "Ksh" }
+        },
+        {
+            "id": "service_3",
+            "categoryId": "category_3",
+            "title": "Basic Plumbing Repair",
+            "description": "Quick fixes for leaky faucets, clogged drains, and minor pipe issues.",
+            "providerId": "user_1",
+            "price": { "amount": 8000, "currency": "Ksh" }
+        }
+    ],
+    "users": [
+        { "id": "user_1", "name": "Maria Rodriguez", "phone": "+254712345678" },
+        { "id": "user_2", "name": "John Doe", "phone": "+254787654321" }
+    ],
+    "categories": [
+        { "id": "category_1", "name": "Cleaning Services" },
+        { "id": "category_2", "name": "Gardening & Landscaping" },
+        { "id": "category_3", "name": "Handyman & Repairs" }
+    ]
+}
