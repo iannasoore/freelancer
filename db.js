@@ -1,168 +1,123 @@
- // Fetch the JSON data from the separate file. This is crucial for separating data from logic.
-fetch('db.json')
-    .then(response => {
-        // Check if the network response was successful (required for fetch API)
+ // Function to handle potential fetch errors and parse JSON
+async function fetchData(url) {
+    try {
+        const response = await fetch(url);
         if (!response.ok) {
-            // Log an error if the JSON file cannot be loaded, which happens without a server
-            console.error('Failed to load data.json. Ensure you are running a local web server.');
-            // Return an empty structure to prevent the app from crashing
+            console.error(`Failed to load ${url}. Status: ${response.status}`);
             return { services: [], users: [], categories: [] };
         }
-        return response.json();
-    })
-    .then(apiData => {
-        // --- DOM Element References ---
-        const servicesContainer = document.getElementById('services-container');
-        const categoryFilter = document.getElementById('category-filter');
-        const searchInput = document.getElementById('search-input');
-        const noServicesMessage = document.getElementById('no-services-message');
-        const addServiceForm = document.getElementById('add-service-form');
-        const contactPopup = document.getElementById('contact-popup');
-        const closePopupBtn = document.getElementById('close-popup');
-        const providerNameEl = document.getElementById('provider-name');
-        const providerPhoneEl = document.getElementById('provider-phone');
+        return await response.json();
+    } catch (error) {
+        console.error(`Network error or issue fetching ${url}:`, error);
+        return { services: [], users: [], categories: [] };
+    }
+}
 
-        // --- Helper Functions ---
+// Main application logic, wrapped in an async IIFE
+(async () => {
+    const apiData = await fetchData('db.json');
 
-        /**
-         * Populates the category filter dropdown using data from the JSON file.
-         */
-        const populateCategories = () => {
-            apiData.categories.forEach(category => {
-                const option = document.createElement('option');
-                option.value = category.id;
-                option.textContent = category.name;
-                categoryFilter.appendChild(option);
-            });
-        };
+    // Helper for getting elements
+    const D = id => document.getElementById(id);
 
-        /**
-         * Finds the provider's name and phone number using their ID.
-         * @param {string} providerId The ID of the user providing the service.
-         * @returns {{name: string, phone: string}} The provider's contact info.
-         */
-        const getProviderInfo = (providerId) => {
-            const user = apiData.users.find(u => u.id === providerId);
-            return user ? { name: user.name, phone: user.phone } : { name: 'Unknown Provider', phone: 'N/A' };
-        };
+    // --- DOM Element References ---
+    const servicesContainer = D('services-container');
+    const noServicesMessage = D('no-services-message');
+    const addServiceForm = D('add-service-form');
+    const contactPopup = D('contact-popup');
+    const closePopupBtn = D('close-popup');
+    const providerNameEl = D('provider-name');
+    const providerPhoneEl = D('provider-phone');
 
-        // Make showContactDetails globally accessible by attaching it to the window object
-        // This is necessary because it is called directly from the onclick attribute in the HTML string
-        window.showContactDetails = (serviceId) => {
-            const service = apiData.services.find(s => s.id === serviceId);
-            if (service) {
-                const providerInfo = getProviderInfo(service.providerId);
-                providerNameEl.textContent = providerInfo.name;
-                providerPhoneEl.textContent = providerInfo.phone;
-                contactPopup.style.display = 'flex';
-            }
-        };
-        
-        /**
-         * Generates the HTML string for a single service card.
-         * @param {object} service The service data object.
-         * @returns {string} The HTML string for the service card.
-         */
-        const renderServiceCard = (service) => {
+    // Finds the provider's name and phone number using their ID.
+    const getProviderInfo = (providerId) => {
+        const user = apiData.users.find(u => u.id === providerId);
+        return user ? { name: user.name, phone: user.phone } : { name: 'Unknown Provider', phone: 'N/A' };
+    };
+
+    // Make showContactDetails globally accessible
+    window.showContactDetails = (serviceId) => {
+        const service = apiData.services.find(s => s.id === serviceId);
+        if (service) {
             const providerInfo = getProviderInfo(service.providerId);
-            // The onclick handler is defined here, calling the globally available showContactDetails
-            const card = `
-                <div class="bg-gray-800 p-6 rounded-2xl shadow-lg cursor-pointer hover:bg-gray-700 transition-colors" onclick="showContactDetails('${service.id}')">
-                    <h2 class="text-xl font-bold mb-2 text-emerald-400">${service.title}</h2>
-                    <p class="text-sm text-gray-400 mb-4">${service.description}</p>
-                    <div class="flex justify-between items-center text-sm text-gray-400">
-                        <span>
-                            <span class="font-semibold text-white">Provider:</span> ${providerInfo.name}
-                        </span>
-                        <span class="bg-gray-700 px-3 py-1 rounded-full text-xs">
-                            ${service.price.amount} ${service.price.currency}
-                        </span>
-                    </div>
+            providerNameEl.textContent = providerInfo.name;
+            providerPhoneEl.textContent = providerInfo.phone;
+            contactPopup.style.display = 'flex';
+        }
+    };
+
+    // Generates the HTML string for a single service card.
+    const renderServiceCard = (service) => {
+        const providerInfo = getProviderInfo(service.providerId);
+        // Category name is no longer needed in the card if filtering is removed,
+        // but if you want to display it, you'd need the getCategoryName helper.
+        // For maximum shortening, I'm omitting category display in the card.
+
+        return `
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-lg cursor-pointer hover:bg-gray-700 transition-colors" onclick="showContactDetails('${service.id}')">
+                <h2 class="text-xl font-bold mb-2 text-emerald-400">${service.title}</h2>
+                <p class="text-sm text-gray-400 mb-4">${service.description}</p>
+                <div class="flex justify-between items-center text-sm text-gray-400">
+                    <span>
+                        <span class="font-semibold text-white">Provider:</span> ${providerInfo.name}
+                    </span>
+                    <span class="bg-gray-700 px-3 py-1 rounded-full text-xs">
+                        ${service.price.amount} ${service.price.currency}
+                    </span>
                 </div>
-            `;
-            return card;
-        };
+            </div>
+        `;
+    };
 
-        /**
-         * Filters the services based on search input and category filter, then renders the results.
-         */
-        const renderServices = () => {
-            const selectedCategory = categoryFilter.value;
-            const searchTerm = searchInput.value.toLowerCase();
+    // Renders all services (no filtering applied)
+    const renderServices = () => {
+        // No filtering logic needed here, just map all services
+        servicesContainer.innerHTML = apiData.services.map(renderServiceCard).join('');
+        noServicesMessage.classList.toggle('hidden', apiData.services.length > 0);
+    };
 
-            const filteredServices = apiData.services.filter(service => {
-                const matchesCategory = selectedCategory === 'all' || service.categoryId === selectedCategory;
-                const matchesSearch = service.title.toLowerCase().includes(searchTerm) || service.description.toLowerCase().includes(searchTerm);
-                return matchesCategory && matchesSearch;
-            });
+    // --- Event Listeners ---
 
-            // Update the HTML content of the container
-            servicesContainer.innerHTML = filteredServices.map(renderServiceCard).join('');
+    addServiceForm.addEventListener('submit', (e) => {
+        e.preventDefault();
 
-            // Show/hide the "no services" message
-            if (filteredServices.length === 0) {
-                noServicesMessage.classList.remove('hidden');
-            } else {
-                noServicesMessage.classList.add('hidden');
-            }
-        };
+        const newName = D('name').value;
+        const newPhone = D('phone').value;
+        const newServiceTitle = D('service').value;
+        const newPriceAmount = D('price-amount').value;
 
-        // --- Event Listeners ---
+        const newUserId = `user_${Date.now()}`;
+        const newServiceId = `service_${Date.now()}`;
 
-        // Listener for the application form submission
-        addServiceForm.addEventListener('submit', (e) => {
-            e.preventDefault(); 
-
-            // Get values from the form inputs
-            const newName = document.getElementById('name').value;
-            const newPhone = document.getElementById('phone').value;
-            const newService = document.getElementById('service').value;
-            const newPrice = document.getElementById('price-amount').value;
-            
-            // Generate temporary unique IDs
-            const newUserId = `user_${Date.now()}`;
-            const newServiceId = `service_${Date.now()}`;
-
-            // Add new user and service to the data structure
-            apiData.users.push({
-                "id": newUserId,
-                "name": newName,
-                "phone": newPhone
-            });
-
-            apiData.services.push({
-                "id": newServiceId,
-                "categoryId": "category_1", 
-                "title": newService,
-                "description": `New service provided by ${newName}.`,
-                "providerId": newUserId,
-                "price": { "amount": newPrice, "currency": "Ksh" }
-            });
-
-            // Re-render to display the newly added service
-            renderServices();
-
-            // Clear the form fields for next submission
-            addServiceForm.reset();
-        });
-        
-        // Listener to close the pop-up via the 'X' button
-        closePopupBtn.addEventListener('click', () => {
-            contactPopup.style.display = 'none';
+        apiData.users.push({
+            "id": newUserId,
+            "name": newName,
+            "phone": newPhone
         });
 
-        // Listener to close the pop-up when clicking the dark background overlay
-        contactPopup.addEventListener('click', (e) => {
-            if (e.target.id === 'contact-popup') {
-                contactPopup.style.display = 'none';
-            }
+        apiData.services.push({
+            "id": newServiceId,
+            "categoryId": "category_1", // categoryId is still stored, but not used for display/filtering
+            "title": newServiceTitle,
+            "description": `New service provided by ${newName}.`,
+            "providerId": newUserId,
+            "price": { "amount": newPriceAmount, "currency": "Ksh" }
         });
 
-        // Listeners for search and filter changes
-        categoryFilter.addEventListener('change', renderServices);
-        searchInput.addEventListener('input', renderServices);
-
-        // --- Initialization ---
-        populateCategories();
         renderServices();
+        addServiceForm.reset();
     });
+
+    closePopupBtn.addEventListener('click', () => contactPopup.style.display = 'none');
+    contactPopup.addEventListener('click', (e) => {
+        if (e.target.id === 'contact-popup') {
+            contactPopup.style.display = 'none';
+        }
+    });
+
+    // Removed event listeners for categoryFilter and searchInput
+
+    // --- Initialization ---
+    // populateCategories() is no longer needed
+    renderServices();
+})();
